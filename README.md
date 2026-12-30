@@ -1,24 +1,63 @@
 # OpenCode Temporary Chat
 
-在 OpenCode Desktop 里随手问个问题，无需先选择项目。插件使用原生输入框和模型选择器，**第一次发送时才创建独立工作目录**。关闭标签后仍能从会话历史继续追问。
+**English** · [简体中文](README.zh-CN.md)
 
-## 使用
+OpenCode Temporary Chat lets you ask questions in a new OpenCode Desktop tab without choosing a project or losing your draft. The plugin disables tools for that chat and creates a separate workspace **when you send your first message**. You can resume the conversation from session history.
 
-1. 点击标题栏右侧的气泡图标，或按 **⌘⇧J**（Windows / Linux：**Ctrl+Shift+J**）。也可以在命令面板选择「新建临时聊天」。
-2. 在新标签里选择模型、调整推理强度，直接提问。原标签的草稿会保留。只打开、打字或关闭未发送的草稿都不会创建聊天文件夹。
-3. 从左上角的「搜索会话」按标题找回聊天。追问会沿用原来的工作目录。
+## Quick install
 
-发送前，工作目录栏显示插件自带的 `Temporary-Chat`。发送后，OpenCode 会将会话移到新目录。消息由 OpenCode 保存，插件不会自动清理历史和文件夹。
+```sh
+opencode plugin add github:PeixyJ/opencode-temporary-chat#main
+```
 
-**返回普通项目**：关闭临时聊天或切回原项目标签，再点「新建会话」。从临时聊天直接点「新建会话」时，OpenCode 可能沿用刚才的临时目录，该目录仍会禁用工具。发送前可在输入框下方确认或切换工作目录。
+In OpenCode Desktop, approve **临时聊天** (Temporary Chat) when prompted. The plugin may take a few seconds to load. Click the chat bubble in the title bar or press **⌘⇧J** on macOS or **Ctrl+Shift+J** on Windows and Linux.
 
-如果重启后「搜索会话」列表为空，可以从普通项目新建一个空白标签，再打开「搜索会话」。这个操作无需发送消息。
+The command installs both the desktop and server components globally. `#main` lets OpenCode check the branch for updates. If you already installed a local copy, keep just one entry in your `plugins` array.
 
-## 安装
+<details>
+<summary>macOS: <code>opencode</code> command not found</summary>
 
-已在 macOS 的 OpenCode Desktop 2.7.0 上验证。插件使用实验性的 [GUI 插件接口](https://opencode.ai/docs/build/plugins/gui/)，并需要本机 OpenCode 服务。
+If OpenCode Desktop is in `/Applications`, use its bundled CLI:
 
-1. 下载仓库源码并解压，或克隆后进入仓库根目录。将 `package.json`、`gui/` 和 `server/` 一起复制到 OpenCode 的全局配置目录下。macOS / Linux 示例：
+```sh
+"/Applications/OpenCode.app/Contents/Resources/opencode-cli" plugin add github:PeixyJ/opencode-temporary-chat#main
+```
+
+</details>
+
+Tested with OpenCode Desktop 2.7.0 on macOS. The plugin uses the experimental [GUI plugin API](https://opencode.ai/docs/build/plugins/gui/) and requires a local OpenCode service.
+
+## Usage
+
+1. Click the chat bubble on the right side of the title bar, use the shortcut above, or choose **新建临时聊天** (New Temporary Chat) in the command palette.
+2. Use the native composer to select a model, adjust reasoning effort, and ask your question. You can type a draft and close the tab without creating a folder.
+3. To resume a chat, open **Search sessions** in the upper left and search by title. Follow-up messages use the same workspace.
+
+Before the first message, the directory picker shows `Temporary-Chat`, a folder bundled with the plugin. When you send the message, OpenCode moves the session into its own folder. OpenCode saves the messages, and the plugin never automatically deletes chat history or workspace folders.
+
+**Returning to a project:** Switch back to your project tab before starting a new session. If you start one from a temporary chat, OpenCode may reuse that chat's folder, where tools are disabled. You can check or change the directory below the composer before sending.
+
+If session search is empty after a restart, open a blank tab from a regular project and try searching again. You can leave the draft empty.
+
+## Update or remove
+
+Once the plugin has loaded, you can check for and install updates manually:
+
+```sh
+opencode plugin update github:PeixyJ/opencode-temporary-chat#main
+```
+
+To remove it from the global configuration:
+
+```sh
+opencode plugin remove github:PeixyJ/opencode-temporary-chat#main
+```
+
+## Manual installation
+
+Use this alternative if you want to run a local copy of the source code. Skip it if you used the quick install command.
+
+1. [Download and extract the source archive](https://github.com/PeixyJ/opencode-temporary-chat/archive/refs/heads/main.zip) or clone the repository. From the repository root, copy `package.json`, `gui/`, and `server/` into the global OpenCode configuration directory. On macOS and Linux, run:
 
    ```sh
    config="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
@@ -27,7 +66,7 @@
    cp -R package.json gui server "$target/"
    ```
 
-2. 在该配置目录的 `opencode.json` 或 `opencode.jsonc` 里添加插件。已有 `plugins` 数组时，只需追加下方的路径，保留其他配置。
+2. Register the plugin in `opencode.json` or `opencode.jsonc` in that configuration directory. If you already have a `plugins` array, append the path below and keep the other entries.
 
    ```json
    {
@@ -36,34 +75,34 @@
    }
    ```
 
-3. 在 OpenCode Desktop 的「临时聊天」授权提示中确认启用。更新插件后，应用可能再次请求授权。
+3. When OpenCode Desktop asks for permission to enable **临时聊天** (Temporary Chat), approve the request. You may need to approve it again after an update.
 
-要停用插件，从 `plugins` 中移除该条目。请保留已有聊天使用的工作目录，以便日后恢复历史。
+To disable the local copy, remove its entry from `plugins`. Keep the workspace folders for any chats you want to resume.
 
-## 保存位置
+## Workspace location
 
-默认根目录为 `~/Documents/OpenCode-Temporary-Chat/`，第一次发送时自动创建。子目录以首次发送的本地时间和随机后缀命名，例如 `20261230-164005-YQ88kK`，同一秒发送多个聊天也能区分。
+The first message creates the default root directory, `~/Documents/OpenCode-Temporary-Chat/`, if it doesn't already exist. Each chat folder uses the local date and time of its first message plus a random suffix, such as `20261230-164005-YQ88kK`. Chats started in the same second get separate folders.
 
-需要更换位置时，在 `plugins` 数组中将插件路径替换为下方对象：
+To change the location, replace the existing entry in the `plugins` array in `~/.config/opencode/opencode.json` or `opencode.jsonc` with this object:
 
 ```json
 {
-  "package": "./local-plugins/opencode-temporary-chat",
+  "package": "github:PeixyJ/opencode-temporary-chat#main",
   "options": { "directory": "~/Documents/Quick-Chats" }
 }
 ```
 
-支持绝对路径和 `~/` 开头的路径。建议选择项目仓库之外的独立目录。修改位置只影响之后新建的空间，已有历史仍使用原来的目录。
+For a manual installation, keep `./local-plugins/opencode-temporary-chat` as the `package` value. Set `directory` to an absolute path or one starting with `~/`. Choose a folder outside your project repositories. Existing chats keep their original folders.
 
-## 权限与数据
+## Permissions and data
 
-- 启用插件时，桌面端会请求 `server-rpc` 权限，用于获取本机已有的草稿目录。收到第一条消息后，服务端插件在配置的根目录下创建独立文件夹，并通过 OpenCode 的 `session.move` 接口切换会话位置。
-- 新目录的 `.opencode/` 内包含仅对该空间生效的权限配置和识别标记。按纯聊天用途，插件从这些空间的模型请求中移除工具，并通过目录权限规则禁止工具操作。普通项目保持原设置。
-- 插件不读取原会话的消息、草稿或项目内容。原生会话仍使用 OpenCode 的全局配置、系统提示和模型服务商，可能包含新目录路径等环境信息。请按普通会话处理敏感信息。
+- The desktop plugin requests `server-rpc` permission to locate the bundled draft folder. On the first message, the server plugin creates a workspace and calls `session.move` to move the session there.
+- Each workspace contains a `.opencode/` directory with a marker file and permission rules that deny tool use. The plugin also removes tools from model requests in these workspaces. Regular projects keep their own settings.
+- The plugin does not read messages, drafts, or files from your original project. OpenCode still uses your global configuration, system instructions, and model provider. Requests can include environment details such as the workspace path. Handle sensitive information as you would in a regular session.
 
-## 开发
+## Development
 
-建议使用 Node.js 24 或 26 和 npm。在仓库根目录运行：
+Use Node.js 24 or 26 and npm. From the repository root, run:
 
 ```sh
 npm ci --ignore-scripts
@@ -72,6 +111,6 @@ npm test
 npm pack --dry-run --ignore-scripts
 ```
 
-`gui/init.ts` 注册按钮和快捷键；`server/index.ts` 注册服务端方法及会话钩子；`server/workspace.ts` 负责目录创建和会话迁移。`server/Temporary-Chat/opencode.json` 是草稿目录的权限配置，打包时需要保留。
+`gui/init.ts` registers the button and keyboard shortcut. `server/index.ts` registers the RPC method and session hooks. `server/workspace.ts` creates workspaces and moves sessions. Include `server/Temporary-Chat/opencode.json` when packaging the plugin so the draft folder retains its permission rules.
 
-自动测试使用临时目录和模拟会话，无需模型密钥。修改桌面端行为后，请按照[手动验证清单](docs/testing.md)检查原生交互。
+The automated tests use temporary directories and mock sessions. They require no model API key. After changing desktop behavior, follow the [manual testing checklist](docs/testing.md) (in Chinese).
