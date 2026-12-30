@@ -1,0 +1,8 @@
+id = "opencode-temporary-chat"
+name = "临时聊天"
+version = "2.1.0"
+description = "打开 OpenCode 原生对话框，首次发送消息时创建独立文件夹。可从会话历史继续聊天。"
+contract = "1.22"
+entry = "init.ts"
+os = ["macos", "windows", "linux"]
+capabilities = ["server-rpc"]

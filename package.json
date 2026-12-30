@@ -1,0 +1,24 @@
+{
+  "name": "opencode-temporary-chat",
+  "version": "2.1.0",
+  "description": "使用 OpenCode 原生对话框，首次发送消息时创建独立工作目录，保留聊天历史。",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./server/index.ts",
+    "./rpc": "./server/rpc.ts",
+    "./gui-experimental": "./gui/plugin.toml"
+  },
+  "files": ["gui", "server"],
+  "scripts": {
+    "check": "tsc --noEmit && tsc -p tsconfig.server.json",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@opencode/plugin": "2.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,22 @@
+# Dependencies and local build products
+node_modules/
+coverage/
+*.tsbuildinfo
+*.tgz
+
+# Local configuration, editor state and logs
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*
+.npmrc
+*.log
+
+# Chat data and project-specific OpenCode settings
+.opencode/
+/opencode.json
+/opencode.jsonc
+/OpenCode-Temporary-Chat/
+server/Temporary-Chat/*
+!server/Temporary-Chat/opencode.json
