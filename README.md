@@ -31,9 +31,19 @@ Tested with OpenCode Desktop 2.7.0 on macOS. The plugin uses the experimental [G
 
 1. Click the chat bubble on the right side of the title bar, use the shortcut above, or choose **新建临时聊天** (New Temporary Chat) in the command palette.
 2. Use the native composer to select a model, adjust reasoning effort, and ask your question. You can type a draft and close the tab without creating a folder.
-3. To resume a chat, open **Search sessions** in the upper left and search by title. Follow-up messages use the same workspace.
+3. Click **关闭临时聊天** (Close temporary chat) in the chat header or press **⌘W** on macOS or **Ctrl+W** on Windows and Linux. Choose whether to keep the folder. To resume a closed chat, open **Search sessions** in the upper left and search by title.
 
-Before the first message, the directory picker shows `Temporary-Chat`, a folder bundled with the plugin. When you send the message, OpenCode moves the session into its own folder. OpenCode saves the messages, and the plugin never automatically deletes chat history or workspace folders.
+### Closing a temporary chat
+
+Once the chat has a workspace, the close button in the chat header and the default close shortcut ask **是否保存临时聊天文件夹？** (Keep the temporary chat folder?) **before closing the tab**. Both choices preserve the conversation in OpenCode history.
+
+- **是，保留 (Yes, keep):** Close the tab and reuse the same folder when you resume the conversation.
+- **否，删除 (No, delete):** Close the tab, move the session back to the bundled `Temporary-Chat` draft location, and delete its individual folder. Reading the history creates no folder. Sending another message creates a fresh workspace.
+- **Esc or click outside the dialog:** Cancel closing. The tab, folder, and unsent follow-up stay in place.
+
+The **× in the tab strip** also brings up the question. OpenCode Desktop 2.7.0 only notifies plugins after removing a tab, so the plugin reopens the same session in its original position while you decide. Messages may briefly reload. Use the chat header button or shortcut to keep the page in place throughout.
+
+Closing an unsent draft or a regular project tab skips this prompt. If a reply is still running, cleanup waits for it to finish. The plugin only deletes its own unchanged folders under the configured root. It leaves shared folders, extra files, and modified settings alone.
 
 **Returning to a project:** Switch back to your project tab before starting a new session. If you start one from a temporary chat, OpenCode may reuse that chat's folder, where tools are disabled. You can check or change the directory below the composer before sending.
 
@@ -96,7 +106,7 @@ For a manual installation, keep `./local-plugins/opencode-temporary-chat` as the
 
 ## Permissions and data
 
-- The desktop plugin requests `server-rpc` permission to locate the bundled draft folder. On the first message, the server plugin creates a workspace and calls `session.move` to move the session there.
+- The desktop plugin requests `server-rpc` permission to locate the draft folder and manage temporary workspaces. The server plugin uses `session.move` to relocate a conversation on the first message and before deleting its workspace.
 - Each workspace contains a `.opencode/` directory with a marker file and permission rules that deny tool use. The plugin also removes tools from model requests in these workspaces. Regular projects keep their own settings.
 - The plugin does not read messages, drafts, or files from your original project. OpenCode still uses your global configuration, system instructions, and model provider. Requests can include environment details such as the workspace path. Handle sensitive information as you would in a regular session.
 
@@ -111,6 +121,6 @@ npm test
 npm pack --dry-run --ignore-scripts
 ```
 
-`gui/init.ts` registers the button and keyboard shortcut. `server/index.ts` registers the RPC method and session hooks. `server/workspace.ts` creates workspaces and moves sessions. Include `server/Temporary-Chat/opencode.json` when packaging the plugin so the draft folder retains its permission rules.
+`gui/init.ts` registers the new chat button and shortcut. `gui/close.ts` handles close requests and confirmation. `server/index.ts` registers the RPC methods and session hooks. `server/workspace.ts` creates, verifies, and cleans up workspaces and moves sessions. Include `server/Temporary-Chat/opencode.json` when packaging the plugin so the draft folder retains its permission rules.
 
 The automated tests use temporary directories and mock sessions. They require no model API key. After changing desktop behavior, follow the [manual testing checklist](docs/testing.md) (in Chinese).

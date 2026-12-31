@@ -1,5 +1,7 @@
 import plugin from "@opencode/plugin"
 import ui from "@opencode/ui"
+import { watchChatClose } from "./close.ts"
+import { lookupDirectory } from "./rpc.ts"
 
 export default plugin.defineWindow(ctx => {
   const server = ctx.GetService("Server")
@@ -8,23 +10,15 @@ export default plugin.defineWindow(ctx => {
   const title = "新建临时聊天"
   let busy = false
 
+  watchChatClose(ctx, ui)
+
   function open() {
     if (busy) return
     busy = true
     button.Refresh()
     task.spawn(async () => {
       try {
-        const getDraft = () => server.RpcAsync<{ output?: { directory: string }; type?: string }>(
-          "opencode-temporary-chat", "draft", {}, { server: "local", timeout: 15 },
-        )
-        let result = await getDraft()
-        // The local server registers plugin methods asynchronously on startup.
-        // Retry only if the method hasn't been registered yet, never a timeout.
-        for (const delay of [0.25, 0.75, 1.5]) {
-          if (result.json?.type !== "rpc.unavailable") break
-          await task.wait(delay)
-          result = await getDraft()
-        }
+        const result = await lookupDirectory(server, "draft", {})
         const directory = result.json?.output?.directory
         if (!result.ok || !directory) {
           toast.Error("无法新建临时聊天", result.status === 0 || result.status === 404 || result.json?.type === "rpc.unavailable"

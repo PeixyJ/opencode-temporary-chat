@@ -1,6 +1,6 @@
 import { Plugin } from "@opencode/plugin"
 import { TemporaryChat } from "./rpc.ts"
-import { draftDirectory, draftLocation, firstPrompt, isChatWorkspace } from "./workspace.ts"
+import { chatDirectory, discardWorkspace, draftDirectory, draftLocation, firstPrompt, isChatWorkspace } from "./workspace.ts"
 
 // Desktop also contributes client tools that are not filtered by the
 // workspace's permission rules. Keep them out of chat requests as well.
@@ -13,6 +13,14 @@ export default Plugin.define({
   async setup(ctx) {
     const rpc = await ctx.rpc.register(TemporaryChat, {
       draft: async () => draftLocation(ctx.options.directory),
+      inspect: async input => {
+        const { sessionID } = input as { sessionID: string }
+        return { directory: await chatDirectory(ctx.session, sessionID) }
+      },
+      discard: async (input, { signal }) => {
+        const { sessionID, expected } = input as { sessionID: string; expected: string }
+        return { status: await discardWorkspace(ctx.session, ctx.options.directory, sessionID, expected, signal) }
+      },
     })
     const registrations: { dispose(): Promise<void> }[] = [rpc]
     const draft = ctx.location.directory === draftDirectory

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { mkdtemp, readdir, rm } from "node:fs/promises"
+import { mkdtemp, readdir, realpath, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
@@ -17,6 +17,8 @@ async function load(location, root, session) {
     rpc: {
       async register(definition, handlers) {
         assert.equal(definition.id, plugin.id)
+        assert.deepEqual(Object.keys(definition.methods).sort(), ["discard", "draft", "inspect"])
+        assert.deepEqual(Object.keys(handlers).sort(), Object.keys(definition.methods).sort())
         rpc = handlers
         return { dispose: async () => { rpc = undefined } }
       },
@@ -30,6 +32,12 @@ async function load(location, root, session) {
         assert.equal(sessionID, session.id)
         return { location: { directory: session.directory } }
       },
+      async list({ directory, archived }) {
+        return { data: !archived && directory === session.directory ? [session] : [] }
+      },
+      async wait({ sessionID }) {
+        assert.equal(sessionID, session.id)
+      },
       async move({ sessionID, directory }) {
         assert.equal(sessionID, session.id)
         session.directory = directory
@@ -38,7 +46,7 @@ async function load(location, root, session) {
   })
   return {
     hooks,
-    draft: () => rpc.draft({}),
+    rpc,
     async close() {
       await dispose()
       assert.equal(hooks.size, 0)
@@ -58,8 +66,30 @@ function checkChatOnly(hooks) {
 test("ordinary projects expose the draft command without changing model requests", async () => {
   const ordinary = await load(tmpdir(), join(tmpdir(), "my-chats"))
   assert.equal(ordinary.hooks.size, 0)
-  assert.deepEqual(await ordinary.draft(), { directory: draftDirectory })
+  assert.deepEqual(await ordinary.rpc.draft({}), { directory: draftDirectory })
   await ordinary.close()
+})
+
+test("the desktop RPC handlers inspect and discard only the chosen chat from a regular project", async t => {
+  const root = await mkdtemp(join(await realpath(tmpdir()), "chat-rpc-"))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const session = { id: "rpc-example", directory: draftDirectory }
+  const project = await load(tmpdir(), root, session)
+  const draft = await load(draftDirectory, root, session)
+  const input = { sessionID: session.id }
+  const request = { signal: new AbortController().signal }
+  assert.deepEqual(await project.rpc.inspect(input), { directory: "" })
+  await draft.hooks.get("prompt")({ ...input, prompt: { text: "First message" } })
+  const expected = session.directory
+  assert.deepEqual(await project.rpc.inspect(input), { directory: expected })
+  assert.deepEqual(await project.rpc.discard({ ...input, expected: root }, request), { status: "changed" })
+  assert.deepEqual(await project.rpc.discard({ ...input, expected }, request), { status: "deleted" })
+  assert.equal(session.directory, draftDirectory)
+  assert.deepEqual(await project.rpc.inspect(input), { directory: "" })
+  assert.deepEqual(await readdir(root), [])
+  assert.equal(project.hooks.size, 0)
+  await project.close()
+  await draft.close()
 })
 
 test("a restored conversation retains its location and tool rules after changing the default root", async t => {

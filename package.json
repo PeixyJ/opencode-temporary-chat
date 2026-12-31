@@ -1,6 +1,6 @@
 {
   "name": "opencode-temporary-chat",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "description": "使用 OpenCode 原生对话框，首次发送消息时创建独立工作目录，保留聊天历史。",
   "private": true,
   "type": "module",
